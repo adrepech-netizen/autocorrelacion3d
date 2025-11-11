@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Autocorrelación de Errores en MCO con Superficie</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<script src="https://unpkg.com/simple-statistics@7.8.3/dist/simple-statistics.min.js"></script>
+
+<div class="container">
+  <h2>Simulador 3D: Autocorrelación de Errores en MCO con Superficie</h2>
+  <p> </h2> 
+        <p class="text-center text-blue-600 text-sm mb-6">
+            Autor: Dr. Adrián Eduardo Pech Quijano
+        </p>
+    Modelo Verdadero: <i>Y<sub>i</sub> = 5 + 2*X<sub>i</sub> + &epsilon;<sub>i</sub></i><br/>
+    Modelo de Error: <i>&epsilon;<sub>i</sub> = &rho; * &epsilon;<sub>i-1</sub> + u<sub>i</sub></i>
+  </p>
+  
+  <div class="controls">
+    <label for="rho-slider">Coeficiente de Autocorrelación del Error (<i>&rho;</i>): 
+      <strong id="rho-value">0.00</strong>
+    </label>
+    <input type="range" id="rho-slider" min="-0.99" max="0.99" step="0.01" value="0.0">
+  </div>
+  
+  <div class="chart-container">
+    <h3>Diagnóstico 3D: Residuos y Superficie de Expectativa</h3>
+    <div id="plot3D"></div>
+    <p class="instruct"><b>¡Haz clic y arrastra el gráfico para rotarlo!</b></p>
+  </div>
+
+  <div class="explanation">
+    <h3>¿Cómo interpretar este gráfico?</h3>
+    <p>Este simulador te permite violar uno de los supuestos clave de MCO: la no autocorrelación de los errores.</p>
+    <ul>
+      <li><b>El Deslizador (<i>&rho;</i>):</b> Controla la "memoria" o "inercia" de los errores. Es el coeficiente en <i>&epsilon;<sub>i</sub> = &rho; &middot; &epsilon;<sub>i-1</sub> + u<sub>i</sub></i>.</li>
+      <li><b>Los Ejes:</b>
+          <ul>
+              <li><b>Eje X (Residuo Rezagado, <i>&epsilon;̂<sub>i-1</sub></i>):</b> El valor del residuo de la observación anterior ("el error de ayer").</li>
+              <li><b>Eje Y (Índice, <i>i</i>):</b> El número de la observación (la "secuencia" o "tiempo").</li>
+              <li><b>Eje Z (Residuo Actual, <i>&epsilon;̂<sub>i</sub></i>):</b> El valor del residuo de la observación actual ("el error de hoy").</li>
+          </ul>
+      </li>
+      <li><b>Los Puntos (Azul/Rojo):</b> Son los residuos <b>reales</b> calculados por MCO. Muestran el comportamiento observado.</li>
+      <li><b>La Superficie (Gris):</b> Es la <b>expectativa teórica</b>. Muestra el valor esperado del error actual (<i>E[ &epsilon;̂<sub>i</sub> | &epsilon;̂<sub>i-1</sub> ]</i>), que es simplemente <i>&rho; &middot; &epsilon;̂<sub>i-1</sub></i>.</li>
+    </ul>
+    
+    <h4>🚀 ¡Prueba esto! (Gira el gráfico para ver mejor)</h4>
+    <ol>
+      <li><b>Pon <i>&rho;</i> = 0 (No Autocorrelación):</b>
+          <ul>
+              <li><b>Qué verás:</b> La superficie es un <b>plano horizontal</b> en Z=0. Los puntos forman una <b>nube aleatoria</b> que flota alrededor del plano.</li>
+              <li><b>Significado:</b> El error de ayer no predice el error de hoy. ¡Este es el supuesto ideal de MCO!</li>
+          </ul>
+      </li>
+      <li><b>Pon <i>&rho;</i> = 0.95 (Autocorrelación Positiva):</b>
+          <ul>
+              <li><b>Qué verás:</b> La superficie se convierte en un <b>plano inclinado</b> positivamente. Los puntos forman una <b>"serpiente" o "sacacorchos"</b> que sigue de cerca a la superficie.</li>
+              <li><b>Significado:</b> El error de ayer *predice* fuertemente el error de hoy. (Positivo sigue a positivo, negativo sigue a negativo). Esto es una violación del supuesto.</li>
+          </ul>
+      </li>
+      <li><b>Pon <i>&rho;</i> = -0.95 (Autocorrelación Negativa):</b>
+          <ul>
+              <li><b>Qué verás:</b> La superficie se inclina <b>negativamente</b>. Los puntos <b>saltan en "zigzag"</b> de un lado a otro de la superficie con cada observación.</li>
+              <li><b>Significado:</b> El error de ayer predice el opuesto del error de hoy. (Positivo sigue a negativo). Esta es otra violación del supuesto.</li>
+          </ul>
+      </li>
+    </ol>
+    <p class="takeaway"><b>El gran descubrimiento:</b> Cuando <i>&rho;</i> &ne; 0, los residuos ya no son aleatorios, sino <b>predecibles</b>. Esto invalida nuestras pruebas de hipótesis (errores estándar, estadísticos t, p-values).</p>
+  </div>
+  </div>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
